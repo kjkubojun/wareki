@@ -269,6 +269,42 @@ main{max-width:1120px;margin:0 auto;padding:24px 22px 90px}
 .nhk-badge.cat-cook{background:#C0692C}
 .nhk-badge.cat-mb{background:#2E8B57}
 .nhk-badge.cat-wy{background:#7A5AA8}
+/* --- favorites / memo / AI --- */
+.favbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.fbtn{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer;transition:all .12s;position:relative}
+.fbtn:hover{background:var(--paper);transform:translateY(-1px)}
+.fbtn.fav.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.fbtn.ai{border-color:#3B5CA8;color:#3B5CA8}
+.fbtn.ai:hover{background:rgba(59,92,168,.08)}
+.fbtn.sm{padding:6px 10px}
+.fbtn .mdot,.mdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-left:2px}
+.memopanel{max-height:0;overflow:hidden;transition:max-height .2s}
+.memopanel.open{max-height:420px;margin-top:10px}
+.memota{width:100%;box-sizing:border-box;min-height:96px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:14px;line-height:1.7;color:var(--ink);background:var(--card);resize:vertical}
+.memota:focus{outline:none;border-color:var(--gold)}
+.memoact,.ai-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.ai-q-label,.ai-note,.ai-pre{font-size:12.5px}
+.ai-q-label{color:var(--muted);font-weight:700;margin-bottom:6px}
+.ai-note{color:var(--muted);margin-top:11px;line-height:1.7}
+.ai-prev{margin-top:12px}
+.ai-prev summary{font-size:12.5px;color:#3B5CA8;cursor:pointer;font-weight:700}
+.ai-pre{white-space:pre-wrap;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:11px;margin-top:8px;font-size:12px;line-height:1.7;color:var(--ink);max-height:280px;overflow:auto}
+/* my tab */
+.myglobal{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.myhint{font-size:11.5px;color:var(--muted)}
+.mysec{padding:6px 16px 4px}
+.mysec h3{font-size:15px;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+.myn{font-size:12px;color:#fff;background:var(--muted);border-radius:999px;padding:1px 9px;font-weight:700}
+.mylist{display:flex;flex-direction:column;gap:9px}
+.mycard{display:flex;align-items:stretch;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.mycard-main{flex:1;text-align:left;background:none;border:none;cursor:pointer;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.mycard-main:hover{background:var(--paper)}
+.myk{font-size:10.5px;font-weight:700;color:var(--muted)}
+.myl{font-size:15px;color:var(--ink)}
+.mymemo{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.6;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.myacts{display:flex;flex-direction:column;gap:4px;padding:8px;border-left:1px solid var(--line);justify-content:center}
+.empty2{padding:22px 16px;color:var(--muted);font-size:13px;line-height:1.8;background:var(--card);border:1px dashed var(--line);border-radius:13px}
+.myb{}
 @media(max-width:560px){.authgrid{gap:7px}.authcard{min-width:calc(50% - 4px);flex:1 1 calc(50% - 4px)}.authcard.big{min-width:calc(50% - 4px)}.omikuji{margin:10px 0 0;width:100%}}
 /* search */
 .sr-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
@@ -855,7 +891,8 @@ function buildNav(){
     '<button class="home" data-v="home" onclick="go(\'home\')">今日の暦</button>'+
     Object.keys(SEASONS).map(s=>`<button class="seasonbtn" data-v="season:${s}" style="--sa:var(${SEASONS[s].a});--sb:var(${SEASONS[s].b})" onclick="go('season','${s}')">${s}</button>`).join('')+
     '<button class="authors" data-v="authors" onclick="go(\'authors\')">作者</button>'+
-    '<button class="shiryo" data-v="shiryo" onclick="go(\'shiryo\')">資料</button>';
+    '<button class="shiryo" data-v="shiryo" onclick="go(\'shiryo\')">資料</button>'+
+    '<button class="myb" data-v="my" onclick="go(\'my\')">マイ</button>';
   buildYearBar();
 }
 let SELYEAR='all';
@@ -903,7 +940,7 @@ function markNav(v){document.querySelectorAll('#navmini button').forEach(b=>b.cl
 
 /* ---- router ---- */
 function go(v,arg){ view=v; window.scrollTo({top:0,behavior:'smooth'});
-  if(v==='home')renderHome(); else if(v==='season')renderSeason(arg); else if(v==='month')renderMonth(arg); else if(v==='authors')renderAuthors(); else if(v==='shiryo')renderResources();
+  if(v==='home')renderHome(); else if(v==='season')renderSeason(arg); else if(v==='month')renderMonth(arg); else if(v==='authors')renderAuthors(); else if(v==='shiryo')renderResources(); else if(v==='my')renderMy();
 }
 
 /* ---- ruby helper ---- */
@@ -1225,7 +1262,7 @@ function openSekki(y,i){
    <div class="mh"><button class="x" onclick="closeModal()">×</button><div class="role">二十四節気</div>
      <div class="ref-name mincho">${ruby(s[0],s[1])}</div>
      <div class="ref-date">${y}年 ${md[0]}月${md[1]}日ごろ</div>
-     <button class="mcopy" onclick="copyStr(${jattr(copytxt)})">⧉ コピー</button></div>
+     <button class="mcopy" onclick="copyStr(${jattr(copytxt)})">⧉ コピー</button>${favBar('sekki:'+i)}</div>
    <div class="mb"><div class="ref-mean sel">${esc(s[2])}</div>
      ${(SEKKILINKS[s[0]]||[]).filter(id=>ARTICLES[id]).length?`<div class="sekki-links"><h5>この節気の読みもの</h5>${(SEKKILINKS[s[0]]||[]).filter(id=>ARTICLES[id]).map(id=>{const a=ARTICLES[id],c=resCat(id);return `<div class="nhk-link ${c[1]}" onclick="openResource('${id}')"><span class="nhk-badge ${c[1]}">${c[0]}</span><span class="nhk-t mincho">${esc(a.t)}</span><span class="rgo">読む →</span></div>`;}).join('')}</div>`:''}
      <div class="ref-kou"><h5>この節気の七十二候</h5>${rows}</div>
@@ -1277,7 +1314,7 @@ function openKou(y,i){
    <div class="mh"><button class="x" onclick="closeModal()">×</button><div class="role">七十二候 ・ ${esc(s[0])}${ord}</div>
      <div class="ref-name mincho">${ruby(k[0],k[1])}</div>
      <div class="ref-date">${fmtMD(r.s)}〜${fmtMD(r.e)}ごろ</div>
-     <button class="mcopy" onclick="copyStr(${jattr(copytxt)})">⧉ コピー</button></div>
+     <button class="mcopy" onclick="copyStr(${jattr(copytxt)})">⧉ コピー</button>${favBar('kou:'+i)}</div>
    <div class="mb">
      <div class="ref-mean sel">二十四節気「<b>${ruby(s[0],s[1])}</b>」を三つに分けた${ord}にあたります。七十二候は、およそ五日ごとに移りゆく自然のうつろいを短い言葉であらわしたものです。</div>
      ${(function(){const kt=KOUTEXT[((i-6+72)%72)+1]; if(!kt)return''; return '<div class="tumura-box"><div class="tumura-h">七十二候のはなし<span>文・高月美樹</span></div>'+(kt.sub?'<div class="tumura-sub mincho">'+esc(kt.sub)+'</div>':'')+kt.body.map(p=>'<p class="tumura-p sel">'+esc(p)+'</p>').join('')+'</div>';})()}
@@ -1294,7 +1331,7 @@ function openResource(id){ const a=ARTICLES[id]; if(!a)return; setSeasonVars('�
      <div class="role">資料・記事</div>
      <div class="col-head mincho">${esc(a.t)}</div>
      <div class="ref-date">${esc(a.s)}${a.by?' ・ 文責 '+esc(a.by):''}</div>
-     <button class="mcopy" onclick="copyStr(${jattr(txt)})">⧉ 本文をコピー</button></div>
+     <button class="mcopy" onclick="copyStr(${jattr(txt)})">⧉ 本文をコピー</button>${favBar('res:'+id)}</div>
    <div class="mb"><div class="col-body sel">${a.body.map(p=>'<p style=\"margin:0 0 13px\">'+esc(p)+'</p>').join('')}</div>
      <div class="vd-note">※ 本文は高月さんの原稿どおりです。編集用のメモや告知などは除いています。</div>
    </div>`;
@@ -1315,6 +1352,7 @@ function runSearch(qraw){
     const hay=(e._p||'')+' '+(e.a||'')+' '+(r.th||'')+' '+MONTHNAMES[r.n];
     if(terms.every(t=>hay.includes(t))) hits.push({r,e});
   }));
+  hits.sort((a,b)=> (b.r.y-a.r.y) || (b.r.n-a.r.n) );
   renderSearch(q,hits,terms);
 }
 function renderSearch(q,hits,terms){
@@ -1492,6 +1530,147 @@ const MOTIF={
  "秋":`<svg viewBox="0 0 100 100" class="motif"><g fill="var(--aki-a)" opacity=".5"><path d="M50 20 L57 40 L74 34 L60 48 L74 62 L57 56 L50 78 L43 56 L26 62 L40 48 L26 34 L43 40 Z"/></g></svg>`,
  "冬":`<svg viewBox="0 0 100 100" class="motif"><g stroke="var(--fuyu-a)" stroke-width="2" opacity=".5" stroke-linecap="round"><g id="s"><line x1="50" y1="20" x2="50" y2="80"/><line x1="50" y1="30" x2="43" y2="24"/><line x1="50" y1="30" x2="57" y2="24"/></g><use href="#s" transform="rotate(60 50 50)"/><use href="#s" transform="rotate(120 50 50)"/></g></svg>`
 };
+
+
+/* ============ お気に入り・メモ・AI相談 ============ */
+const FAVKEY='wareki_favs_v1', MEMOKEY='wareki_memos_v1';
+let _memFav=null, _memMemo=null;
+function _lsGet(k,def){ try{const v=localStorage.getItem(k); return v?JSON.parse(v):def;}catch(e){return def;} }
+function _lsSet(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
+function loadFav(){ if(_memFav)return _memFav; _memFav=_lsGet(FAVKEY,[])||[]; return _memFav; }
+function saveFav(a){ _memFav=a; _lsSet(FAVKEY,a); }
+function loadMemo(){ if(_memMemo)return _memMemo; _memMemo=_lsGet(MEMOKEY,{})||{}; return _memMemo; }
+function saveMemo(o){ _memMemo=o; _lsSet(MEMOKEY,o); }
+function isFav(k){ return loadFav().indexOf(k)>=0; }
+function toggleFav(k,btn){ let a=loadFav().slice(); const i=a.indexOf(k); if(i>=0){a.splice(i,1);toast('お気に入りを外しました');} else {a.push(k);toast('お気に入りに追加しました');} saveFav(a);
+  if(btn){ const on=isFav(k); btn.classList.toggle('on',on); btn.innerHTML=(on?'★':'☆')+' お気に入り'; }
+  if(view==='my')renderMy(); }
+function getMemo(k){ const m=loadMemo()[k]; return m&&m.text?m.text:''; }
+function setMemoText(k,t){ const o=Object.assign({},loadMemo()); if(t&&t.trim()){o[k]={text:t.trim(),ts:Date.now()};} else {delete o[k];} saveMemo(o); }
+function cssid(k){ return k.replace(/[^a-z0-9]/gi,'_'); }
+
+/* item resolvers */
+function itemMeta(k){
+  if(k.indexOf('kou:')===0){ const i=+k.slice(4); const kk=KOU72[i]; const kt=KOUTEXT[((i-6+72)%72)+1];
+    const body=kt?((kt.sub?kt.sub+'\n\n':'')+kt.body.join('\n\n')):''; return {label:kk[0]+'（'+kk[1]+'）', kind:'七十二候', body:body}; }
+  if(k.indexOf('sekki:')===0){ const i=+k.slice(6); const s=SEKKI_META[i]; return {label:s[0]+'（'+s[1]+'）', kind:'二十四節気', body:s[2]||''}; }
+  if(k.indexOf('res:')===0){ const id=k.slice(4); const a=ARTICLES[id]; if(!a)return{label:'（削除された記事）',kind:'資料',body:''}; return {label:a.t, kind:resCat(id)[0], body:a.body.join('\n\n')}; }
+  if(k.indexOf('note:')===0){ return {label:'自由メモ', kind:'メモ', body:''}; }
+  return {label:k, kind:'', body:''};
+}
+function openItem(k){
+  if(k.indexOf('kou:')===0){ openKou(curYear(), +k.slice(4)); }
+  else if(k.indexOf('sekki:')===0){ openSekki(curYear(), +k.slice(6)); }
+  else if(k.indexOf('res:')===0){ openResource(k.slice(4)); }
+  else if(k.indexOf('note:')===0){ aiConsult(k); }
+}
+
+/* toolbar shown inside each item modal */
+function favBar(k){
+  const on=isFav(k), hasM=!!getMemo(k);
+  return '<div class="favbar">'
+    +'<button class="fbtn fav'+(on?' on':'')+'" onclick="toggleFav(\''+k+'\',this)">'+(on?'★':'☆')+' お気に入り</button>'
+    +'<button class="fbtn" onclick="toggleMemo(\''+k+'\')">📝 メモ'+(hasM?'<i class="mdot"></i>':'')+'</button>'
+    +'<button class="fbtn ai" onclick="aiConsult(\''+k+'\')">🤖 AIに相談</button>'
+    +'</div><div class="memopanel" id="mp_'+cssid(k)+'"></div>';
+}
+function toggleMemo(k){
+  const el=document.getElementById('mp_'+cssid(k)); if(!el)return;
+  if(el.classList.contains('open')){ el.classList.remove('open'); el.innerHTML=''; return; }
+  el.classList.add('open');
+  const cur=getMemo(k);
+  el.innerHTML='<textarea class="memota" id="mta_'+cssid(k)+'" placeholder="この項目についてのメモ（下書き・気づき・引用など）">'+esc(cur)+'</textarea>'
+    +'<div class="memoact"><button class="fbtn" onclick="saveMemoFrom(\''+k+'\')">保存</button>'
+    +'<button class="fbtn" onclick="aiConsult(\''+k+'\')">🤖 このメモでAIに相談</button></div>';
+  const ta=document.getElementById('mta_'+cssid(k)); if(ta){ta.focus();}
+}
+function saveMemoFrom(k){
+  const ta=document.getElementById('mta_'+cssid(k)); if(!ta)return;
+  setMemoText(k, ta.value); toast(ta.value.trim()?'メモを保存しました':'メモを削除しました');
+  // refresh the memo dot in the favbar
+  const bar=ta.closest('.mb, .col-body, .modal, #modal')||document; 
+  const btns=document.querySelectorAll('#mp_'+cssid(k)); 
+  if(view==='my')renderMy();
+}
+
+/* AI consult panel (builds a prompt, copy / open ChatGPT / Claude) */
+function aiPrompt(k,question){
+  const m=itemMeta(k), memo=getMemo(k);
+  let p='あなたは季節の文章家・高月美樹さんの作風を参考にする編集アシスタントです。'
+   +'以下の参考テキストの季節感・語彙・落ち着いた文体をふまえて、相談に答えてください。\n\n';
+  if(m.body){ p+='【参考：'+m.kind+'「'+m.label+'」】\n'+m.body+'\n\n'; }
+  else if(k.indexOf('note:')!==0){ p+='【対象】'+m.kind+'「'+m.label+'」\n\n'; }
+  if(memo){ p+='【私のメモ】\n'+memo+'\n\n'; }
+  p+='【相談】\n'+(question||'（ここに相談内容を書いてください）');
+  return p;
+}
+function aiConsult(k){
+  const m=itemMeta(k);
+  document.getElementById('modal').innerHTML=
+   '<div class="mh"><button class="x" onclick="closeModal()">×</button>'
+   +'<div class="role">🤖 AIに相談</div>'
+   +'<div class="col-head mincho">'+esc(m.label)+'</div>'
+   +'<div class="ref-date">'+esc(m.kind)+(getMemo(k)?' ・ メモあり':'')+(m.body?' ・ 本文を参考に渡します':'')+'</div></div>'
+   +'<div class="mb">'
+   +'<div class="ai-q-label">相談したいこと</div>'
+   +'<textarea class="memota" id="ai_q" placeholder="例：この候の雰囲気で、来年の手帳向けに300字の紹介文を書いて。／この記事を参考に、立夏のSNS投稿文を3案。"></textarea>'
+   +'<div class="ai-act">'
+   +'<button class="fbtn ai" onclick="aiCopy(\''+k+'\')">⧉ プロンプトをコピー</button>'
+   +'<button class="fbtn" onclick="aiOpen(\''+k+'\',\'claude\')">Claudeで開く</button>'
+   +'<button class="fbtn" onclick="aiOpen(\''+k+'\',\'gpt\')">ChatGPTで開く</button>'
+   +'</div>'
+   +'<div class="ai-note">「開く」はプロンプトを貼り付けた状態でAIサイトを開きます（環境により貼付されない場合はコピーをご利用ください）。本文つきの項目は、高月さんの原稿をそのまま参考として渡します。</div>'
+   +'<details class="ai-prev"><summary>送るプロンプトを確認</summary><pre class="ai-pre" id="ai_pre"></pre></details>'
+   +'</div>';
+  openModal();
+  const upd=()=>{const q=(document.getElementById('ai_q')||{}).value||''; const pre=document.getElementById('ai_pre'); if(pre)pre.textContent=aiPrompt(k,q);};
+  const qa=document.getElementById('ai_q'); if(qa)qa.addEventListener('input',upd); upd();
+}
+function aiCopy(k){ const q=(document.getElementById('ai_q')||{}).value||''; copyText(aiPrompt(k,q),'プロンプトをコピーしました。AIに貼り付けてください'); }
+function aiOpen(k,which){
+  const q=(document.getElementById('ai_q')||{}).value||''; const p=aiPrompt(k,q);
+  copyText(p,'プロンプトをコピーしました');
+  const u=(which==='gpt')?('https://chatgpt.com/?q='+encodeURIComponent(p)):('https://claude.ai/new?q='+encodeURIComponent(p));
+  window.open(u,'_blank','noopener');
+}
+
+/* ---- マイ（お気に入り・メモ）タブ ---- */
+function renderMy(){
+  markNav('my'); setSeasonVars(seasonOfNum(new Date().getMonth()+1));
+  const favs=loadFav(), memoObj=loadMemo();
+  const memoKeys=Object.keys(memoObj).sort((a,b)=>memoObj[b].ts-memoObj[a].ts);
+  const app=document.getElementById('app');
+  const favHTML = favs.length? favs.slice().reverse().map(k=>{const m=itemMeta(k);
+      return '<div class="mycard"><button class="mycard-main" onclick="openItem(\''+k+'\')"><span class="myk">'+esc(m.kind)+'</span><span class="myl mincho">'+esc(m.label)+'</span></button>'
+        +'<div class="myacts"><button class="fbtn ai sm" onclick="aiConsult(\''+k+'\')">🤖</button><button class="fbtn sm" onclick="toggleFav(\''+k+'\')">★</button></div></div>';
+    }).join('') : '<div class="empty2">まだお気に入りはありません。候・節気・記事の画面で「☆ お気に入り」を押すと、ここに集まります。</div>';
+  const memoHTML = memoKeys.length? memoKeys.map(k=>{const m=itemMeta(k); const t=memoObj[k].text;
+      return '<div class="mycard memo"><button class="mycard-main" onclick="openItem(\''+k+'\')"><span class="myk">'+esc(m.kind)+'</span><span class="myl mincho">'+esc(m.label)+'</span><span class="mymemo">'+esc(t)+'</span></button>'
+        +'<div class="myacts"><button class="fbtn ai sm" onclick="aiConsult(\''+k+'\')">🤖</button><button class="fbtn sm" onclick="delMemo(\''+k+'\')">🗑</button></div></div>';
+    }).join('') : '<div class="empty2">まだメモはありません。各画面の「📝 メモ」から書けます。</div>';
+  app.innerHTML=`
+   <div class="hero" style="background:linear-gradient(120deg,#EAE6DA,var(--paper) 82%)">
+     <div class="kicker">わたしの記録</div>
+     <h1 class="mincho">お気に入り・メモ</h1>
+     <p class="lead">気になった候や記事をためて、メモを書き、高月さんの本文ごとAIに相談できます。<br><span class="myhint">※ この端末のブラウザに保存されます（他の端末とは共有されません）。</span></p>
+     <div class="myglobal"><button class="fbtn" onclick="newNote()">＋ 自由メモを書く</button><button class="fbtn ai" onclick="aiConsult('note:free')">🤖 自由にAIに相談</button></div>
+   </div>
+   <div class="mysec"><h3 class="mincho">★ お気に入り <span class="myn">${favs.length}</span></h3><div class="mylist">${favHTML}</div></div>
+   <div class="mysec"><h3 class="mincho">📝 メモ <span class="myn">${memoKeys.length}</span></h3><div class="mylist">${memoHTML}</div></div>
+  `;
+}
+function delMemo(k){ setMemoText(k,''); toast('メモを削除しました'); renderMy(); }
+function newNote(){
+  const k='note:'+Date.now();
+  document.getElementById('modal').innerHTML=
+   '<div class="mh"><button class="x" onclick="closeModal()">×</button><div class="role">📝 自由メモ</div>'
+   +'<div class="col-head mincho">新しいメモ</div></div>'
+   +'<div class="mb"><textarea class="memota" id="nn_'+cssid(k)+'" placeholder="思いついたこと、下書き、引用したい言葉など"></textarea>'
+   +'<div class="memoact"><button class="fbtn" onclick="saveNote(\''+k+'\')">保存</button>'
+   +'<button class="fbtn ai" onclick="saveNote(\''+k+'\',true)">保存してAIに相談</button></div></div>';
+  openModal(); const ta=document.getElementById('nn_'+cssid(k)); if(ta)ta.focus();
+}
+function saveNote(k,toAI){ const ta=document.getElementById('nn_'+cssid(k)); if(!ta)return; if(!ta.value.trim()){toast('内容が空です');return;} setMemoText(k,ta.value); toast('メモを保存しました'); if(toAI){aiConsult(k);} else {closeModal(); if(view==='my')renderMy(); else go('my');} }
 
 boot();
 </script>
