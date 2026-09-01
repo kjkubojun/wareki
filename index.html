@@ -269,6 +269,10 @@ main{max-width:1120px;margin:0 auto;padding:24px 22px 90px}
 .nhk-badge.cat-cook{background:#C0692C}
 .nhk-badge.cat-mb{background:#2E8B57}
 .nhk-badge.cat-wy{background:#7A5AA8}
+.cbadge.door{background:#7A5AA8;color:#fff}
+.card.col.door{border-left:3px solid #7A5AA8}
+.tbadge.d{background:#7A5AA8;color:#fff}
+
 /* --- favorites / memo / AI --- */
 .favbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
 .fbtn{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer;transition:all .12s;position:relative}
@@ -703,7 +707,7 @@ function dictReading(w){
 function dictDef(w){
   for(let i=0;i<SEKKI_META.length;i++) if(SEKKI_META[i][0]===w) return {src:'二十四節気',txt:SEKKI_META[i][2]};
   for(let i=0;i<KOU72.length;i++) if(KOU72[i][0]===w) return {src:'七十二候',txt:'七十二候のひとつ。季節の細やかな移ろいを表します。'};
-  if(COLDEF[w]){ const e=MONTHS[COLDEF[w].mi].e[COLDEF[w].ei]; let b=e._b||''; if(b.length>170)b=b.slice(0,170)+'…'; return {src:'こよみのことば（高月さんの解説）',txt:b}; }
+  if(COLDEF[w]){ const e=MONTHS[COLDEF[w].mi].e[COLDEF[w].ei]; let b=e._b||''; if(b.length>170)b=b.slice(0,170)+'…'; return {src:(isDoor(e)?'扉本文（高月さんの解説）':'こよみのことば（高月さんの解説）'),txt:b}; }
   // partial: a column head containing w
   for(const k in COLDEF){ if(k.includes(w)&&k!==w){ const e=MONTHS[COLDEF[k].mi].e[COLDEF[k].ei]; let b=e._b||''; if(b.length>150)b=b.slice(0,150)+'…'; return {src:'「'+k+'」より',txt:b}; } }
   return null;
@@ -1144,12 +1148,12 @@ function filterYear(y,btn){
   document.getElementById('yearblocks').innerHTML=recs.map(r=>yearBlockHTML(r)).join('');
 }
 function yearDigest(r){
-  const vs=r.e.filter(e=>e.t==='v'), cs=r.e.filter(e=>e.t==='c');
+  const vs=r.e.filter(e=>e.t==='v'), cs=r.e.filter(e=>e.t==='c'&&!isDoor(e)), ds=r.e.filter(e=>isDoor(e));
   const words=cs.filter(e=>e._h).slice(0,10);
   return `<div class="digest">
     <div class="dl">この年に書いたこと</div>
     <span class="dt">${esc(r.th||'（テーマ未設定）')}</span>${r.z?`<span class="dz">禅語：${esc(r.z)}</span>`:''}
-    <div class="dcount">句・歌 <b>${vs.length}</b>　こよみのことば <b>${cs.length}</b></div>
+    <div class="dcount">句・歌 <b>${vs.length}</b>　こよみのことば <b>${cs.length}</b>　扉本文 <b>${ds.length}</b></div>
     ${words.length?`<div class="words">${words.map(e=>`<button onclick="openColumn(${e._m},${e._e})">${esc(e._h)}</button>`).join('')}</div>`:''}
   </div>`;
 }
@@ -1160,6 +1164,9 @@ function yearBlockHTML(r){
     <div class="grid">${r.e.map((e,ei)=>cardHTML(e,r._i,ei)).join('')}</div>
   </div>`;
 }
+function colLen(e){ return ((e._h||'')+(e._b||'')).split('\n').join('').length; }
+function isDoor(e){ return e.t==='c' && colLen(e)>=180; }
+function cCat(e){ return e.t==='v'?'v':(isDoor(e)?'d':'c'); }
 function cardHTML(e,mi,ei){
   const season=MONTHS[mi].s||seasonOfNum(MONTHS[mi].n);
   const ac=accentOf(season,ei);
@@ -1172,9 +1179,10 @@ function cardHTML(e,mi,ei){
       ${a?`<div class="who"><button onclick="event.stopPropagation();openAuthor('${escAttr(a)}')">— ${esc(a)}</button></div>`:''}
     </div>`;
   }else{
-    return `<div class="card col" style="--accent:${ac}" onclick="openColumn(${mi},${ei})">
+    const door=isDoor(e);
+    return `<div class="card col${door?' door':''}" style="--accent:${ac}" onclick="openColumn(${mi},${ei})">
       <button class="copy" title="コピー" onclick="event.stopPropagation();copyE(${mi},${ei})">⧉</button>
-      <span class="cbadge">こよみのことば</span>
+      <span class="cbadge${door?' door':''}">${door?'扉本文':'こよみのことば'}</span>
       ${e._h?`<span class="chead">${rubySeg(e.h)}</span>`:''}
       <div class="cbody">${rubySeg(e.b)}</div>
       <div class="more col">タップで大きく読む</div>
@@ -1231,9 +1239,10 @@ function openSeasonRef(n){ closeModal(); go('season', seasonOfNum(n)); }
 function openColumn(mi,ei){
   const r=MONTHS[mi], e=r.e[ei], season=r.s||seasonOfNum(r.n); setSeasonVars(season);
   const copytxt=(e._h?e._h+'\n':'')+e._b;
+  const _door=isDoor(e);
   document.getElementById('modal').innerHTML=`
    <div class="mh"><button class="x" onclick="closeModal()">×</button>
-     <div class="role">こよみのことば</div>
+     <div class="role">${_door?'扉本文':'こよみのことば'}</div>
      <div class="col-head mincho">${rubySeg(e.h)}</div>
      <div class="ref-date">${MONTHNAMES[r.n]}（${r.n}月）・${r.y}年 ・ ${season}</div>
      <button class="mcopy" onclick="copyStr(${jattr(copytxt)})">⧉ 本文をコピー</button></div>
@@ -1359,8 +1368,8 @@ function renderSearch(q,hits,terms){
   window.scrollTo({top:0,behavior:'smooth'});
   const app=document.getElementById('app');
   if(!hits.length){ app.innerHTML=`<div class="empty"><div class="big mincho">「${esc(q)}」は見つかりませんでした</div>別のことば（季語・作者名・漢字）でお試しください。</div>`; return; }
-  const counts={all:hits.length,v:hits.filter(h=>h.e.t==='v').length,c:hits.filter(h=>h.e.t==='c').length};
-  const shown=searchFilter==='all'?hits:hits.filter(h=>h.e.t===searchFilter);
+  const counts={all:hits.length,v:hits.filter(h=>h.e.t==='v').length,c:hits.filter(h=>cCat(h.e)==='c').length,d:hits.filter(h=>cCat(h.e)==='d').length};
+  const shown=searchFilter==='all'?hits:hits.filter(h=>cCat(h.e)===searchFilter);
   app.innerHTML=`
    <div class="sr-head"><h2 class="mincho">「${esc(q)}」</h2><span class="n">${counts.all}件</span></div>
    ${relatedRow(q,hits)}
@@ -1368,6 +1377,7 @@ function renderSearch(q,hits,terms){
      <button class="${searchFilter==='all'?'on':''}" onclick="setSF('all','${escAttr(q)}')">すべて ${counts.all}</button>
      <button class="${searchFilter==='v'?'on':''}" onclick="setSF('v','${escAttr(q)}')">句・歌 ${counts.v}</button>
      <button class="${searchFilter==='c'?'on':''}" onclick="setSF('c','${escAttr(q)}')">こよみのことば ${counts.c}</button>
+     <button class="${searchFilter==='d'?'on':''}" onclick="setSF('d','${escAttr(q)}')">扉本文 ${counts.d}</button>
    </div>
    <div class="sr-hint">選ぶと、その内容が大きく開きます。</div>
    ${shown.slice(0,400).map(h=>resultHTML(h,terms)).join('')}
@@ -1394,7 +1404,7 @@ function resultHTML(h,terms){
   const act = isV?`onclick="openVerse(${r._i},${e._e})"`:`onclick="openColumn(${r._i},${e._e})"`;
   const auth = e.a?` ・ <button class="authlink" onclick="event.stopPropagation();openAuthor('${escAttr(e.a)}')">${esc(e.a)}</button>`:'';
   const copytxt = isV ? e._x+(e.a?'　'+e.a:'') : (e._h?e._h+'\n':'')+e._b;
-  const badge = isV? `<span class="tbadge v">句・歌</span>` : `<span class="tbadge c">こよみのことば</span>`;
+  const badge = isV? `<span class="tbadge v">句・歌</span>` : (isDoor(e)?`<span class="tbadge d">扉本文</span>`:`<span class="tbadge c">こよみのことば</span>`);
   return `<div class="result ${isV?'':'iscol'}" style="--sc-a:var(${s.a});--sc-b:var(${s.b})" ${act}>
     <button class="rcopy" title="コピー" onclick="event.stopPropagation();copyStr(${jattr(copytxt)})">⧉</button>
     <div class="meta">${badge}<span class="chip">${MONTHNAMES[r.n]}・${r.n}月</span>
